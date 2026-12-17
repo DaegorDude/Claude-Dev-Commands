@@ -1,0 +1,5 @@
+{
+  "name": "dev",
+  "version": "1.0.0",
+  "description": "Personal development slash commands, available as /dev:<command>."
+}

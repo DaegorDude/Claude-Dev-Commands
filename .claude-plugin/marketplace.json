@@ -1,0 +1,14 @@
+{
+  "name": "dev-commands",
+  "owner": {
+    "name": "DaegorDude"
+  },
+  "plugins": [
+    {
+      "name": "dev",
+      "source": "./plugins/dev",
+      "description": "Personal development slash commands, available as /dev:<command>."
+    }
+  ],
+  "description": "Personal Claude Code plugins. The dev plugin provides /dev:<command> slash commands."
+}
