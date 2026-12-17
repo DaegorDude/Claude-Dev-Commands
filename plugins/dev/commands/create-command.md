@@ -1,6 +1,5 @@
 ---
 description: Interview me and add a new custom command to the Claude-Dev-Commands plugin (requires that repo to be attached)
-argument-hint: "[optional command name or idea]"
 ---
 
 # Create a new /dev command
