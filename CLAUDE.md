@@ -10,6 +10,10 @@ Why: `claude plugin update dev@dev-commands`, which `/dev:refresh` runs, compare
 
 Easiest way: include the version bump in the same commit as the change, so there is a single push.
 
+## Keep the README current
+
+Whenever you add, remove, or rename a command, or change what one does, its arguments, or where it works, update its entry under "Commands" in `README.md` in the same commit. Each entry should match the command's current behavior, not just its name.
+
 ## Other notes
 
 - This repo is public. Never put secrets or private details in it.
