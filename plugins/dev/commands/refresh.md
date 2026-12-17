@@ -1,6 +1,6 @@
 ---
-description: Refresh the dev plugin from GitHub to pick up the latest commands
-allowed-tools: Bash(claude plugin marketplace update:*), Bash(claude plugin update:*)
+description: "Local only: Refresh the dev plugin from GitHub to pick up the latest commands"
+allowed-tools: Bash(claude plugin marketplace update:*), Bash(claude plugin update:*), Bash(printenv CLAUDE_CODE_REMOTE)
 ---
 
 Run these two commands in order and report each result in a line:
