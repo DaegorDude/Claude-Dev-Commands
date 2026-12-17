@@ -37,7 +37,7 @@ Ask one to three short questions at a time. I'm often on a phone, so keep them b
 
 Then ask whichever of these apply, and any other questions the answers raise:
 
-- **Arguments.** Should it take input? `$ARGUMENTS` is everything typed after the command, with no quotes needed. `$1`, `$2` are positional words. If yes, add `argument-hint: [...]` to the frontmatter.
+- **Arguments.** Should it take input? `$ARGUMENTS` is everything typed after the command, with no quotes needed. `$1`, `$2` are positional words. If yes, add `argument-hint: "[...]"` to the frontmatter, quoted so YAML reads it as text and not as a list.
 - **Tools and permissions.** Does it run shell commands or other tools? If so, pre-approve only the narrow patterns it needs with `allowed-tools`, for example `Bash(git status:*)`. Never pre-approve something broad like all of Bash.
 - **Side effects.** Does it push, send, delete, or change anything outside the session? If so, it should confirm with me first, unless I say otherwise.
 - **Output.** Should the result be in a code block, a short report, or a file?
@@ -62,8 +62,8 @@ Write the full command file and show it to me in a code block (use a four-backti
 ## Step 5. Make it live
 
 - New sessions pick up the command automatically, because the Default environment's setup script installs the latest `main` at each session start.
-- This session needs a refresh. Run `claude plugin marketplace update dev-commands`, then `claude plugin update dev@dev-commands` (this is what `/dev:refresh` does). The command should appear in the command list on the next turn.
-- Existing sessions in other places need me to run `/dev:refresh` there.
+- Cloud sessions, including this one if it runs in the cloud (`printenv CLAUDE_CODE_REMOTE` prints something), won't reliably load the new command. Tell me to start a new session to use it. Don't promise it will appear here.
+- Local sessions elsewhere need me to run `/dev:refresh` there, then `/reload-plugins`.
 
 ## Background: how this setup works
 
@@ -72,7 +72,8 @@ Read this before answering questions about the workflow.
 - **Structure.** `Claude-Dev-Commands` (public repo) is a plugin marketplace named `dev-commands` that holds one plugin, `dev`. The plugin name is the namespace, so `plugins/dev/commands/foo.md` runs as `/dev:foo`.
 - **Command files.** Markdown with optional frontmatter: `description`, `argument-hint`, `allowed-tools`. The body is the prompt.
 - **Delivery to new sessions.** The user's personal Default cloud environment has a setup script that runs `claude plugin marketplace add DaegorDude/Claude-Dev-Commands` and `claude plugin install dev@dev-commands`. It calls them through `with-network-secrets`, which stops the platform from caching the script. Every new session therefore installs the current `main`. If that ever breaks, an edit to the script's text (even a comment) forces a rebuild.
-- **Delivery to running sessions.** `/dev:refresh` updates them. It only fetches changes when `version` in `plugin.json` has increased. New commands and edited text appeared in a running session on the next turn in testing.
+- **Delivery to running sessions.** `/dev:refresh` updates local sessions, followed by `/reload-plugins`. It only fetches changes when `version` in `plugin.json` has increased. In cloud sessions, live reload is unreliable: description edits showed up mid-session, but a brand-new command did not load, even after `/reload-skills`, and `/reload-plugins` is unavailable there. A new session is the dependable way to get new commands or edited command text.
+- **Android picker shows no descriptions.** In the Android app's "/" picker, commands loaded at session start show by name only. This is an upstream bug (anthropics/claude-code#116524), not a problem with the command files, so don't try to fix it by editing frontmatter.
 - **Version rule.** Bump the patch version after every push to main, even for typos. `REPO/CLAUDE.md` says the same.
 - **Public repo.** Never put secrets, tokens, or private details in a command.
 - **Attaching a repo does not load its commands.** This was tested twice. Commands only load through the plugin install. Attaching the repo here is only for editing it.
