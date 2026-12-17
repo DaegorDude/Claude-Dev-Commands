@@ -1,5 +1,5 @@
 ---
-description: Refresh the dev plugin from GitHub to pick up the latest commands
+description: Refresh the dev plugin from GitHub to pick up the latest commands (v2 test)
 allowed-tools: Bash(claude plugin marketplace update:*), Bash(claude plugin update:*)
 ---
 
