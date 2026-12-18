@@ -25,7 +25,7 @@ done
 
   > ERROR: DaegorDude/Claude-Dev-Commands is not attached to this session, so a command can't be created. Attach it (ask me to add the repo with push access and clone it, or start a new session with it selected), then run /dev:create-command again.
 
-- If it prints FOUND, call that folder REPO. Read `REPO/CLAUDE.md` and follow it. Then run `git -C REPO status --short` and `git -C REPO branch --show-current`. If the tree is not clean or the branch is not `main`, tell me what you found and ask how to proceed before going on.
+- If it prints FOUND, call that folder REPO. Read `REPO/CLAUDE.md` and follow it. Then run `git -C REPO status --short` and `git -C REPO branch --show-current`. If the tree is not clean, tell me what you found and ask how to proceed before going on. The branch itself is not a problem: all work happens on a side branch, never on `main` (see Step 4).
 
 ## Step 2. Interview me
 
@@ -52,16 +52,17 @@ Write the full command file and show it to me in a code block (use a four-backti
 
 ## Step 4. Publish (only after I approve)
 
+0. Work on a side branch that will later be merged into `main`. Never commit or push directly to `main`. If the session names a development branch, use that one. Otherwise, if the current branch is `main`, create and switch to `add-<name>` (with `git -C REPO switch -c add-<name>`). If the current branch is already a side branch, stay on it.
 1. Write the file to `REPO/plugins/dev/commands/<name>.md`.
 2. Add a line for it under "Commands" in `REPO/README.md`.
-3. Increment the patch number of `version` in `REPO/plugins/dev/.claude-plugin/plugin.json`. This is required after every push to main, because `claude plugin update` compares version numbers and ignores edits when the version is unchanged.
+3. Increment the patch number of `version` in `REPO/plugins/dev/.claude-plugin/plugin.json`. This is required for every change that reaches `main`, and it lands there when the branch is merged, because `claude plugin update` compares version numbers and ignores edits when the version is unchanged.
 4. Run `claude plugin validate REPO` and fix anything it reports. Warnings about a missing icon or author are fine.
-5. Commit everything together and push to main. Use `git -C REPO -c push.negotiate=true push origin main`. End the commit message with the attribution lines the session asks for.
-6. Tell me the commit and the new version number.
+5. Commit everything together on the side branch and push that branch. Use `git -C REPO -c push.negotiate=true push -u origin <branch>`. End the commit message with the attribution lines the session asks for.
+6. Tell me the branch, the commit, and the new version number, and that nothing is live for new sessions until the branch is merged into `main`. Do not merge it yourself and do not push to `main` unless I explicitly ask.
 
 ## Step 5. Make it live
 
-- New sessions pick up the command automatically, because the Default environment's setup script installs the latest `main` at each session start.
+- New sessions pick up the command automatically, because the Default environment's setup script installs the latest `main` at each session start. That only happens after the side branch has been merged into `main`.
 - Cloud sessions, including this one if it runs in the cloud (`printenv CLAUDE_CODE_REMOTE` prints something), won't reliably load the new command. Tell me to start a new session to use it. Don't promise it will appear here.
 - Local sessions elsewhere need me to run `/dev:refresh` there, then `/reload-plugins`.
 
@@ -74,9 +75,9 @@ Read this before answering questions about the workflow.
 - **Delivery to new sessions.** The user's personal Default cloud environment has a setup script that runs `claude plugin marketplace add DaegorDude/Claude-Dev-Commands` and `claude plugin install dev@dev-commands`. It calls them through `with-network-secrets`, which stops the platform from caching the script. Every new session therefore installs the current `main`. If that ever breaks, an edit to the script's text (even a comment) forces a rebuild.
 - **Delivery to running sessions.** `/dev:refresh` updates local sessions, followed by `/reload-plugins`. It only fetches changes when `version` in `plugin.json` has increased. In cloud sessions, live reload is unreliable: description edits showed up mid-session, but a brand-new command did not load, even after `/reload-skills`, and `/reload-plugins` is unavailable there. A new session is the dependable way to get new commands or edited command text.
 - **Android picker shows no descriptions.** In the Android app's "/" picker, commands loaded at session start show by name only. This is an upstream bug (anthropics/claude-code#116524), not a problem with the command files, so don't try to fix it by editing frontmatter.
-- **Version rule.** Bump the patch version after every push to main, even for typos. `REPO/CLAUDE.md` says the same.
+- **Version rule.** Bump the patch version in every change that goes to `main`, even for typos, in the same commit as the change. `REPO/CLAUDE.md` says the same.
 - **Public repo.** Never put secrets, tokens, or private details in a command.
 - **Attaching a repo does not load its commands.** This was tested twice. Commands only load through the plugin install. Attaching the repo here is only for editing it.
 - **Private repos can't be cloned by the setup script.** That's why this repo is public.
-- **Pushing.** The checkout is shallow, so use `push.negotiate=true`. The user pushes straight to `main` for this repo. Creating new GitHub repos is blocked for this integration.
+- **Pushing.** The checkout is shallow, so use `push.negotiate=true`. Work goes on a side branch and is merged into `main` later; never push straight to `main`. Creating new GitHub repos is blocked for this integration.
 - **Memory.** If the workflow changes (new rules, a different install path), update the memory note `reference-dev-plugin-setup` and this section.
